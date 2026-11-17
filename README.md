@@ -198,41 +198,6 @@ Se aparecer uma linha, o script subiu sozinho.
 
 ---
 
-## 📄 Exemplo de execução
-
-```text
-21:36:18 PC online, abrindo spacedesk
-21:42:07 PC offline, voltando ao relogio
-```
-
-*Exemplo ilustrativo. O terminal só mostra mensagens quando o script troca de app.*
-
----
-
-## 🔎 Como descobrir a atividade de um app
-
-Em Androids antigos, abrir um app só pelo nome do pacote falha com `unable to resolve Intent`. É preciso abrir pela atividade exata.
-
-<ol>
-<li>Confirme o caminho do app: <code>PATH=/system/bin:$PATH LD_LIBRARY_PATH= /system/bin/pm path NOME.DO.PACOTE</code></li>
-<li>Instale o <code>unzip</code> no Termux: <code>pkg install unzip</code></li>
-<li>Liste as atividades do app (ajuste a pasta conforme o caminho do passo 1):</li>
-</ol>
-
-```bash
-unzip -p /data/app/NOME.DO.PACOTE-1/base.apk AndroidManifest.xml | tr -d '\0' | grep -a -o 'PREFIXO[A-Za-z0-9_.$]*' | sort -u
-```
-
-A tela de entrada costuma ter no nome `Main`, `Splash` ou `Connect`. Teste:
-
-```bash
-PATH=/system/bin:$PATH LD_LIBRARY_PATH= /system/bin/am start --user 0 -n NOME.DO.PACOTE/ATIVIDADE
-```
-
-Quando o app abrir, coloque o valor `pacote/atividade` em `SPACEDESK_ATIV` ou `RELOGIO_ATIV` no `monitor.sh`.
-
----
-
 ## 📁 Arquivos
 
 | Arquivo | Descrição |
@@ -274,20 +239,6 @@ Quando o app abrir, coloque o valor `pacote/atividade` em `SPACEDESK_ATIV` ou `R
 <li>Se o PC apenas suspender e deixar de responder ao ping, o tablet volta para o relógio.</li>
 <li>Os nomes de pacote e atividade podem mudar com atualizações dos apps.</li>
 </ul>
-
----
-
-## 🧯 Problemas conhecidos
-
-| Erro | Causa | Solução |
-|---|---|---|
-| `unknown host` | Android não resolve o nome do PC | Usar o IP |
-| `app_process: not found` | Termux remove `/system/bin` do PATH | `PATH=/system/bin:$PATH` |
-| `asks to run as user -2` | `am` sem usuário definido | `--user 0` |
-| `unable to resolve Intent` | App sem LAUNCHER padrão | Abrir pela atividade com `-n` |
-| `Transaction failed on small parcel` | Lista de pacotes grande demais | Usar `pm path` por pacote |
-| `bad interpreter` | Fim de linha do Windows (CRLF) | `sed -i 's/\r$//' ~/monitor.sh` |
-| Janela piscando no PC | Teste na porta do spacedesk | Detectar só por ping |
 
 ---
 
