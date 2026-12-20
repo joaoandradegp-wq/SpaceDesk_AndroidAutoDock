@@ -132,47 +132,6 @@ chmod +x ~/install.sh
 
 Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
 
-<details>
-<summary>Erro <code>bad interpreter</code> ou o script não roda?</summary>
-
-<br>
-
-Provavelmente o arquivo tem fins de linha do Windows. Remova o `\r`:
-
-```bash
-sed -i 's/\r$//' ~/install.sh
-```
-
-</details>
-
-### 4️⃣ Conferir os apps
-
-Teste cada app à mão; ele deve abrir na frente:
-
-```bash
-LD_LIBRARY_PATH= /system/bin/am start --user 0 -n "de.ozerov.fully/de.ozerov.fully.MainActivity" -f 0x00020000
-```
-
-Troque o valor de `-n` pela atividade do SpaceDesk ou do relógio para testar os outros.
-
-Para descobrir o pacote de outro app de relógio, liste os pacotes instalados e filtre pelo nome:
-
-```bash
-LD_LIBRARY_PATH= /system/bin/pm list packages | grep -i clock
-```
-
-E para descobrir a atividade principal desse pacote:
-
-```bash
-LD_LIBRARY_PATH= /system/bin/cmd package resolve-activity --brief NOME_DO_PACOTE
-```
-
-### 5️⃣ Testar
-
-```bash
-bash ~/install.sh
-```
-
 | Ação | Resultado |
 |---|---|
 | 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
@@ -180,7 +139,7 @@ bash ~/install.sh
 
 O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
 
-### 6️⃣ Rodar em segundo plano
+### 4️⃣ Rodar em segundo plano
 
 ```bash
 nohup ~/install.sh > ~/install.log 2>&1 &
@@ -189,14 +148,14 @@ pgrep -af install.sh   # uma linha = rodando
 
 Para ver o registro das trocas de app: `cat ~/install.log`.
 
-### 7️⃣ Permissões do Android
+### 5️⃣ Permissões do Android
 
 Em **Configurações → Apps → Termux** (e também no **Termux:Boot**):
 
 - ✅ Ative **Exibir sobre outros apps** (sem isso o Android pode bloquear a abertura dos apps em segundo plano)
 - ✅ Deixe a **Bateria sem restrições**
 
-### 8️⃣ Iniciar junto com o tablet
+### 6️⃣ Iniciar junto com o tablet
 
 Crie o arquivo de inicialização do Termux:Boot:
 
