@@ -130,16 +130,7 @@ cp ~/storage/downloads/install.sh ~/install.sh
 chmod +x ~/install.sh
 ```
 
-Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
-
-| Ação | Resultado |
-|---|---|
-| 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
-| 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s) o relógio volta |
-
-O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
-
-### 4️⃣ Rodar em segundo plano
+### 4️⃣ Rodar em Segundo Plano
 
 ```bash
 nohup ~/install.sh > ~/install.log 2>&1 &
@@ -170,9 +161,18 @@ chmod +x ~/.termux/boot/start.sh
 
 Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa install.sh`. Se aparecer uma linha, o script subiu sozinho.
 
+Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
+
+| Ação | Resultado |
+|---|---|
+| 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
+| 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s) o relógio volta |
+
+O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
+
 ---
 
-## 📍 Pacotes e atividades
+## 📍 Pacotes e Atividades
 
 Caminho de cada app no formato `pacote/atividade`, definido no início do `install.sh`:
 
