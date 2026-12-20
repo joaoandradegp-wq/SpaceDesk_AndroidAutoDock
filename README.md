@@ -2,14 +2,14 @@
 
 <p align="center">
   O SpaceDesk Android AutoDock é um script para tablets Android antigos que transforma o tablet em um relógio de mesa que vira segundo monitor automaticamente.
-  Quando o PC liga, o tablet abre o app configurado (Fully Kiosk ou spacedesk) e o traz para a frente. Quando o PC desliga, ele volta para o app de relógio.
+  Quando o PC liga, o tablet abre o app configurado (Fully Kiosk ou SpaceDesk) e o traz para a frente. Quando o PC desliga, ele volta para o app de relógio.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Funcionando-brightgreen">
   <img src="https://img.shields.io/badge/Plataforma-Android-3DDC84?logo=android">
   <img src="https://img.shields.io/badge/Execução-Termux-red?logo=gnubash">
-  <img src="https://img.shields.io/badge/Fonte-spacedesk-orange">
+  <img src="https://img.shields.io/badge/Fonte-SpaceDesk-orange">
   <img src="https://img.shields.io/badge/Idioma-PT--BR-purple">
   <img src="https://img.shields.io/badge/Root-Não%20necessário-blue">
 </p>
@@ -29,7 +29,7 @@
 <li>Detecta quando o PC liga ou desliga pela rede</li>
 <li>Testa por ping e, se o ping falhar, tenta a porta 135 do Windows</li>
 <li>Tenta primeiro o nome do PC e depois um IP de reserva</li>
-<li>Não usa a porta do spacedesk, então não dispara a janela "Connection Notification" no Windows</li>
+<li>Não usa a porta do SpaceDesk, então não dispara a janela "Connection Notification" no Windows</li>
 <li>Tolera falhas isoladas antes de considerar o PC desligado</li>
 </ul><br>
 
@@ -39,7 +39,7 @@
 #### 📱 CONTROLE DOS APPS
 
 <ul>
-<li>Abre o app escolhido (Fully Kiosk ou spacedesk) quando o PC liga</li>
+<li>Abre o app escolhido (Fully Kiosk ou SpaceDesk) quando o PC liga</li>
 <li>Volta para o app de relógio quando o PC desliga</li>
 <li>Abre os apps pelo nome do pacote e traz para a frente se já estiverem abertos</li>
 <li>Não precisa saber o nome da atividade do app</li>
@@ -123,7 +123,7 @@ netsh advfirewall firewall add rule name="Permitir ping" protocol=icmpv4:8,any d
 
 > Se a conexão de rede do PC estiver como **Pública**, o Windows bloqueia o ping mesmo com a regra acima. Mude para **Privada** em Configurações de rede, ou pelo PowerShell: `Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private`
 
-Instale também o driver do [spacedesk](https://spacedesk.net/) no PC e o app no tablet.
+Instale também o driver do [SpaceDesk](https://SpaceDesk.net/) no PC e o app no tablet.
 
 ### 3. Instalar o monitor no Termux
 
@@ -154,15 +154,15 @@ As opções ficam no início do `monitor.sh`:
 |---|---|
 | `PC_NOME` | Nome do PC na rede (ex.: `Phobos`). O Android costuma não resolver nomes do Windows, por isso existe o IP de reserva |
 | `PC_IP_RESERVA` | IP fixo do PC, usado quando o nome não resolve (ex.: `192.168.100.71`). Pode ficar vazio |
-| `PORTA_TESTE` | Porta do Windows usada como segundo teste quando o ping falha (padrão `135`). Não é a porta do spacedesk |
-| `SPACEDESK` | Pacote do spacedesk (`ph.spacedesk.beta`) |
+| `PORTA_TESTE` | Porta do Windows usada como segundo teste quando o ping falha (padrão `135`). Não é a porta do SpaceDesk |
+| `SpaceDesk` | Pacote do SpaceDesk (`ph.SpaceDesk.beta`) |
 | `FULLY` | Pacote do Fully Kiosk (`de.ozerov.fully`) |
 | `RELOGIO` | Pacote do app de relógio (`com.cama.app.huge80sclockPro`) |
-| `APP_PC` | App que abre com o PC ligado: `"$SPACEDESK"` ou `"$FULLY"` |
+| `APP_PC` | App que abre com o PC ligado: `"$SpaceDesk"` ou `"$FULLY"` |
 | `INTERVALO` | Segundos entre as verificações (padrão `5`) |
 | `FALHAS_PARA_DESLIGAR` | Falhas seguidas para considerar o PC desligado (padrão `3`) |
 
-Edite o `monitor.sh` (por exemplo, trocando `APP_PC="$FULLY"` por `APP_PC="$SPACEDESK"`) e rode o instalador de novo para regravar o `~/monitor_pc.sh`.
+Edite o `monitor.sh` (por exemplo, trocando `APP_PC="$FULLY"` por `APP_PC="$SpaceDesk"`) e rode o instalador de novo para regravar o `~/monitor_pc.sh`.
 
 Se preferir ajustar direto no monitor, use `nano ~/monitor_pc.sh`. Essas edições são perdidas na próxima vez que o instalador rodar.
 
@@ -180,7 +180,7 @@ Teste cada app à mão. O app deve abrir na frente:
 LD_LIBRARY_PATH= /system/bin/am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x00020000 -p de.ozerov.fully
 ```
 
-Troque `de.ozerov.fully` pelo pacote do spacedesk (`ph.spacedesk.beta`) ou do relógio (`com.cama.app.huge80sclockPro`) para testar os outros.
+Troque `de.ozerov.fully` pelo pacote do SpaceDesk (`ph.SpaceDesk.beta`) ou do relógio (`com.cama.app.huge80sclockPro`) para testar os outros.
 
 Para descobrir o pacote de outro app de relógio, liste os pacotes instalados e filtre pelo nome:
 
@@ -277,7 +277,7 @@ nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 <li>Shell Script (Bash)</li>
 <li>Termux e Termux:Boot</li>
 <li>Activity Manager do Android (<code>am</code>)</li>
-<li>spacedesk e Fully Kiosk Browser</li>
+<li>SpaceDesk e Fully Kiosk Browser</li>
 <li>ICMP (ping) e teste de porta TCP</li>
 </ul>
 
@@ -296,7 +296,7 @@ nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 
 ## 🩺 Solução de problemas
 
-**Abre o app errado (por exemplo, o spacedesk em vez do Fully).** Quase sempre é uma versão antiga do monitor rodando ou o instalador que não foi executado. Confira o arquivo e reinicie:
+**Abre o app errado (por exemplo, o SpaceDesk em vez do Fully).** Quase sempre é uma versão antiga do monitor rodando ou o instalador que não foi executado. Confira o arquivo e reinicie:
 
 ```bash
 grep 'APP_PC=' ~/monitor_pc.sh
@@ -304,9 +304,9 @@ pkill -f monitor_pc.sh
 nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 ```
 
-O `grep` deve mostrar a definição `APP_PC="$FULLY"` (ou `"$SPACEDESK"`, conforme sua escolha). Se não mostrar nada, o `~/monitor_pc.sh` é de uma versão antiga: rode `bash ~/storage/downloads/monitor.sh` e reinicie.
+O `grep` deve mostrar a definição `APP_PC="$FULLY"` (ou `"$SpaceDesk"`, conforme sua escolha). Se não mostrar nada, o `~/monitor_pc.sh` é de uma versão antiga: rode `bash ~/storage/downloads/monitor.sh` e reinicie.
 
-**Continua abrindo o app errado.** Veja se o spacedesk ou o Fully têm opção de iniciar sozinhos (início automático ou reconexão ao detectar o servidor), e se existe outro script em `~/.termux/boot/` chamando uma cópia antiga do monitor.
+**Continua abrindo o app errado.** Veja se o SpaceDesk ou o Fully têm opção de iniciar sozinhos (início automático ou reconexão ao detectar o servidor), e se existe outro script em `~/.termux/boot/` chamando uma cópia antiga do monitor.
 
 **O monitor não detecta o PC.** Teste `ping -c 1 IP_DO_PC` no Termux. Se falhar, confira a regra de ping no firewall e se a rede do PC está como **Privada**.
 
@@ -317,7 +317,7 @@ O `grep` deve mostrar a definição `APP_PC="$FULLY"` (ou `"$SPACEDESK"`, confor
 <ul>
 <li>Testado em um tablet Android antigo, sem root. Outras versões podem exigir ajustes.</li>
 <li>O PC precisa ter IP fixo e responder a ping ou ter a porta de teste acessível.</li>
-<li>O monitor detecta o PC ligado, mas não garante que o servidor do spacedesk já esteja pronto. Se o app abrir antes da hora, ele tenta conectar de novo.</li>
+<li>O monitor detecta o PC ligado, mas não garante que o servidor do SpaceDesk já esteja pronto. Se o app abrir antes da hora, ele tenta conectar de novo.</li>
 <li>Se o PC apenas suspender e deixar de responder, o tablet volta para o relógio.</li>
 <li>Os nomes de pacote podem mudar com atualizações dos apps.</li>
 </ul>
