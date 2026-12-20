@@ -84,7 +84,7 @@
 flowchart LR
     A[Script<br/>verifica a cada INTERVALO] --> B{PC responde<br/>ao ping?}
     B -- Sim --> C[Abre<br/>SpaceDesk ou Fully Browser]
-    B -- Não <br>3 Tentativas --> D[Abre o app<br/>de relógio]
+    B -- Após <br>3 tentativas --> D[Abre o app<br/>de relógio]
     C --> A
     D --> A
 ```
