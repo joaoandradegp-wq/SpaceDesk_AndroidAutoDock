@@ -105,6 +105,15 @@ Instale pelo **F-Droid** (a versão da Play Store está desatualizada):
 > [!WARNING]
 > Instale os dois da **mesma fonte** (F-Droid). Misturar com Play Store ou GitHub causa conflito de assinatura.
 
+Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
+
+| Ação | Resultado |
+|---|---|
+| 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
+| 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s) o relógio volta |
+
+O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
+
 ### 2️⃣ Preparar o PC
 
 1. **Fixe o IP** com uma reserva de DHCP no roteador e descubra-o com `ipconfig`.
@@ -160,15 +169,6 @@ chmod +x ~/.termux/boot/start.sh
 ```
 
 Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa install.sh`. Se aparecer uma linha, o script subiu sozinho.
-
-Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
-
-| Ação | Resultado |
-|---|---|
-| 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
-| 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s) o relógio volta |
-
-O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
 
 ---
 
