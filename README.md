@@ -89,7 +89,7 @@ flowchart LR
     D --> A
 ```
 
-O projeto é um único script, o `install.sh`, que roda no Termux (`~/install.sh`), fica em loop verificando o PC e troca de app conforme o estado dele.
+O projeto é um único script, o `monitor.sh`, que roda no Termux (`~/monitor.sh`), fica em loop verificando o PC e troca de app conforme o estado dele.
 
 ---
 
@@ -122,12 +122,12 @@ netsh advfirewall firewall add rule name="Permitir ping" protocol=icmpv4:8,any d
 
 ### 3️⃣ Colocar o script no Termux
 
-Envie o `install.sh` para a pasta **Download** do tablet e, no Termux:
+Envie o `monitor.sh` para a pasta **Download** do tablet e, no Termux:
 
 ```bash
 termux-setup-storage
-cp ~/storage/downloads/install.sh ~/install.sh
-chmod +x ~/install.sh
+cp ~/storage/downloads/monitor.sh ~/monitor.sh
+chmod +x ~/monitor.sh
 ```
 
 Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
@@ -135,7 +135,7 @@ Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
 Depois abra o script e ajuste as duas opções principais:
 
 ```bash
-nano ~/install.sh
+nano ~/monitor.sh
 ```
 
 - `PC_NOME`: o IP fixo do PC (o mesmo do `ipconfig`)
@@ -151,16 +151,16 @@ Em **Configurações → Apps → Termux** (e também no **Termux:Boot**):
 ### 5️⃣ Rodar em segundo plano
 
 ```bash
-nohup ~/install.sh > ~/install.log 2>&1 &
-pgrep -af install.sh   # uma linha = rodando
+nohup ~/monitor.sh > ~/monitor.log 2>&1 &
+pgrep -af monitor.sh   # uma linha = rodando
 ```
 
-Para ver o registro das trocas de app: `cat ~/install.log`.
+Para ver o registro das trocas de app: `cat ~/monitor.log`.
 
-Para parar o script (por exemplo, antes de editar o `install.sh` e iniciar de novo):
+Para parar o script (por exemplo, antes de editar o `monitor.sh` e iniciar de novo):
 
 ```bash
-pkill -f install.sh
+pkill -f monitor.sh
 ```
 
 Com o script rodando, o comportamento esperado é:
@@ -178,18 +178,18 @@ Crie o arquivo de inicialização do Termux:Boot:
 mkdir -p ~/.termux/boot
 cat > ~/.termux/boot/start.sh << 'EOF'
 #!/data/data/com.termux/files/usr/bin/bash
-nohup ~/install.sh > ~/install.log 2>&1 &
+nohup ~/monitor.sh > ~/monitor.log 2>&1 &
 EOF
 chmod +x ~/.termux/boot/start.sh
 ```
 
-Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa install.sh`. Se aparecer uma linha, o script subiu sozinho.
+Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa monitor.sh`. Se aparecer uma linha, o script subiu sozinho.
 
 ---
 
 ## 📍 Pacotes e atividades
 
-Caminho de cada app no formato `pacote/atividade`, definido no início do `install.sh`:
+Caminho de cada app no formato `pacote/atividade`, definido no início do `monitor.sh`:
 
 | App | Variável | Pacote / atividade |
 |---|---|---|
