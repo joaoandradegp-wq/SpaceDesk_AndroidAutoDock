@@ -1,8 +1,8 @@
 <h1 align="center">🛰️ SpaceDesk Android AutoDock</h1>
 
 <p align="center">
-  O SpaceDesk Android AutoDock é um script para tablets Android antigos que transforma o tablet em um relógio de mesa que vira segundo monitor automaticamente.
-  Quando o PC liga, o tablet abre o app configurado (Fully Kiosk ou SpaceDesk) e o traz para a frente. Quando o PC desliga, ele volta para o app de relógio.
+  Script para tablets Android antigos que transforma o tablet em um relógio de mesa que vira segundo monitor automaticamente.
+  Quando o PC liga, o tablet abre o app configurado (Fully Kiosk ou SpaceDesk) e o traz para a frente. Quando o PC desliga, volta para o app de relógio.
 </p>
 
 <p align="center">
@@ -18,79 +18,21 @@
 
 ## ✨ Funcionalidades
 
-<table>
-
-<tr>
-<td width="50%" valign="top">
-
-#### 🖥️ DETECÇÃO DO PC
-
-<ul>
-<li>Detecta quando o PC liga ou desliga pela rede</li>
-<li>Testa por ping e, se o ping falhar, tenta a porta 135 do Windows</li>
-<li>Tenta primeiro o nome do PC e depois um IP de reserva</li>
-<li>Não usa a porta do SpaceDesk, então não dispara a janela "Connection Notification" no Windows</li>
-<li>Tolera falhas isoladas antes de considerar o PC desligado</li>
-</ul><br>
-
-</td>
-<td width="50%" valign="top">
-
-#### 📱 CONTROLE DOS APPS
-
-<ul>
-<li>Abre o app escolhido (Fully Kiosk ou SpaceDesk) quando o PC liga</li>
-<li>Volta para o app de relógio quando o PC desliga</li>
-<li>Abre os apps pelo nome do pacote e traz para a frente se já estiverem abertos</li>
-<li>Não precisa saber o nome da atividade do app</li>
-<li>Não precisa de root</li>
-</ul><br>
-
-</td>
-</tr>
-
-<tr>
-<td width="50%" valign="top">
-
-#### ⚙️ CONFIGURAÇÃO
-
-<ul>
-<li>Todas as opções ficam nas primeiras linhas do script</li>
-<li>Define o nome e o IP do PC, a porta de teste, os apps e o intervalo de verificação</li>
-<li>Escolhe qual app abre com o PC ligado (variável <code>APP_PC</code>)</li>
-<li>Ajusta quantas falhas seguidas indicam PC desligado</li>
-<li>Funciona com qualquer app de relógio</li>
-</ul><br>
-
-</td>
-<td width="50%" valign="top">
-
-#### 🔄 INICIALIZAÇÃO AUTOMÁTICA
-
-<ul>
-<li>Sobe sozinho quando o tablet liga, via Termux:Boot</li>
-<li>Mantém o tablet acordado com o wake lock do Termux</li>
-<li>Roda em segundo plano, sem precisar abrir o Termux</li>
-<li>Pode ser parado com um único comando</li>
-</ul><br>
-
-</td>
-</tr>
-
-</table>
+- **Detecção do PC pela rede:** testa por ping e, se falhar, tenta a porta 135 do Windows. Tenta o nome do PC e depois um IP de reserva. Não usa a porta do SpaceDesk, então não dispara a janela "Connection Notification" no Windows. Tolera falhas isoladas antes de considerar o PC desligado.
+- **Controle dos apps:** abre o app escolhido (Fully Kiosk ou SpaceDesk) com o PC ligado e volta ao relógio com o PC desligado. Usa o nome do pacote, traz o app para a frente se já estiver aberto e não precisa de root.
+- **Configuração simples:** todas as opções ficam nas primeiras linhas do script. Funciona com qualquer app de relógio.
+- **Inicialização automática:** sobe com o tablet via Termux:Boot, mantém o tablet acordado (wake lock) e roda em segundo plano.
 
 ---
 
 ## 🧩 Como funciona
 
-O projeto tem dois scripts com papéis diferentes:
-
 | Script | Onde fica | Papel |
 |---|---|---|
 | `monitor.sh` | Pasta **Download** do tablet | **Instalador.** Roda uma vez para gerar (ou atualizar) o monitor |
-| `monitor_pc.sh` | Pasta home do Termux (`~/monitor_pc.sh`) | **Monitor.** Fica em loop verificando o PC e trocando de app |
+| `monitor_pc.sh` | Home do Termux (`~/monitor_pc.sh`) | **Monitor.** Fica em loop verificando o PC e trocando de app |
 
-O `monitor.sh` não é o monitor em si: ele contém um comando que grava o `~/monitor_pc.sh`. Por isso é preciso **executá-lo**. Apenas copiar o arquivo para o tablet não instala nada, e o Termux continuaria rodando a versão antiga do `~/monitor_pc.sh`.
+O `monitor.sh` contém um comando que grava o `~/monitor_pc.sh`, por isso é preciso **executá-lo**. Só copiar o arquivo para o tablet não instala nada.
 
 ---
 
@@ -98,91 +40,71 @@ O `monitor.sh` não é o monitor em si: ele contém um comando que grava o `~/mo
 
 ### 1. Instalar o Termux
 
-O Termux da Play Store está desatualizado. Instale pelo **F-Droid**, no navegador do tablet:
+A versão da Play Store está desatualizada. Instale pelo **F-Droid**:
 
-<ol>
-<li>Acesse <a href="https://f-droid.org/packages/com.termux/">f-droid.org/packages/com.termux</a> e toque em <code>Download APK</code>.</li>
-<li>Instale o arquivo baixado (permita a instalação de fontes desconhecidas, se o Android pedir).</li>
-<li>Repita o processo para o <a href="https://f-droid.org/packages/com.termux.boot/">Termux:Boot</a>.</li>
-<li>Abra o <b>Termux:Boot</b> uma vez, senão ele não se registra para iniciar com o sistema.</li>
-</ol>
+1. Baixe e instale o APK de [Termux](https://f-droid.org/packages/com.termux/) e de [Termux:Boot](https://f-droid.org/packages/com.termux.boot/).
+2. Abra o **Termux:Boot** uma vez, senão ele não se registra para iniciar com o sistema.
 
-> Instale o Termux e o Termux:Boot da **mesma fonte** (F-Droid). Misturar com Play Store ou GitHub causa conflito de assinatura.
+> Instale os dois da **mesma fonte** (F-Droid). Misturar com Play Store ou GitHub causa conflito de assinatura.
 
 ### 2. Preparar o PC
 
-<ol>
-<li><b>Fixe o IP do PC</b> com uma reserva de DHCP no painel do roteador.</li>
-<li><b>Descubra o IP</b> do PC: abra o Prompt de Comando e rode <code>ipconfig</code>.</li>
-<li><b>Libere o ping</b> no Windows (PowerShell como administrador):</li>
-</ol>
+1. **Fixe o IP** do PC com uma reserva de DHCP no roteador e descubra o IP com `ipconfig`.
+2. **Libere o ping** (PowerShell como administrador):
 
 ```
 netsh advfirewall firewall add rule name="Permitir ping" protocol=icmpv4:8,any dir=in action=allow
 ```
 
-> Se a conexão de rede do PC estiver como **Pública**, o Windows bloqueia o ping mesmo com a regra acima. Mude para **Privada** em Configurações de rede, ou pelo PowerShell: `Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private`
+> Se a rede do PC estiver como **Pública**, o Windows bloqueia o ping mesmo com a regra. Mude para **Privada** nas configurações de rede ou use: `Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private`
 
-Instale também o driver do [SpaceDesk](https://SpaceDesk.net/) no PC e o app no tablet.
+3. Instale o driver do [SpaceDesk](https://SpaceDesk.net/) no PC e o app no tablet.
 
 ### 3. Instalar o monitor no Termux
 
-Envie o `monitor.sh` para a pasta **Download** do tablet (por AnyDesk, cabo ou nuvem). No Termux:
+Envie o `monitor.sh` para a pasta **Download** do tablet e, no Termux:
 
 ```bash
 termux-setup-storage
 bash ~/storage/downloads/monitor.sh
+ls -l ~/monitor_pc.sh   # confere se foi criado
 ```
 
-Toque em **Permitir** quando o Android pedir acesso ao armazenamento. O segundo comando executa o instalador, que gera o `~/monitor_pc.sh` e já o deixa executável.
+Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
 
-Confira se o arquivo foi criado:
+> Não use `cp` do `monitor.sh` por cima do `~/monitor_pc.sh`: ele é um instalador e não funcionaria como monitor.
 
-```bash
-ls -l ~/monitor_pc.sh
-```
+> Erro `bad interpreter` ou instalador que não termina? Provavelmente há fins de linha do Windows: `sed 's/\r$//' ~/storage/downloads/monitor.sh | bash`
 
-> Não use `cp` para copiar o `monitor.sh` por cima do `~/monitor_pc.sh`. O arquivo é um instalador, com o `cat > ... << 'EOF'` dentro, e não funcionaria como monitor.
+### 4. Configurar
 
-> Se aparecer o erro `bad interpreter` ou o instalador não terminar, o arquivo provavelmente tem fins de linha do Windows. Rode removendo o `\r`: `sed 's/\r$//' ~/storage/downloads/monitor.sh | bash`
-
-### 4. Configurar o PC e os apps
-
-As opções ficam no início do `monitor.sh`:
+Opções no início do `monitor.sh`:
 
 | Variável | Descrição |
 |---|---|
 | `PC_NOME` | Nome do PC na rede (ex.: `Phobos`). O Android costuma não resolver nomes do Windows, por isso existe o IP de reserva |
-| `PC_IP_RESERVA` | IP fixo do PC, usado quando o nome não resolve (ex.: `192.168.100.71`). Pode ficar vazio |
-| `PORTA_TESTE` | Porta do Windows usada como segundo teste quando o ping falha (padrão `135`). Não é a porta do SpaceDesk |
+| `PC_IP_RESERVA` | IP fixo do PC (ex.: `192.168.100.71`). Pode ficar vazio |
+| `PORTA_TESTE` | Porta do Windows usada quando o ping falha (padrão `135`). Não é a do SpaceDesk |
 | `SpaceDesk` | Pacote do SpaceDesk (`ph.SpaceDesk.beta`) |
 | `FULLY` | Pacote do Fully Kiosk (`de.ozerov.fully`) |
 | `RELOGIO` | Pacote do app de relógio (`com.cama.app.huge80sclockPro`) |
 | `APP_PC` | App que abre com o PC ligado: `"$SpaceDesk"` ou `"$FULLY"` |
-| `INTERVALO` | Segundos entre as verificações (padrão `5`) |
+| `INTERVALO` | Segundos entre verificações (padrão `5`) |
 | `FALHAS_PARA_DESLIGAR` | Falhas seguidas para considerar o PC desligado (padrão `3`) |
 
-Edite o `monitor.sh` (por exemplo, trocando `APP_PC="$FULLY"` por `APP_PC="$SpaceDesk"`) e rode o instalador de novo para regravar o `~/monitor_pc.sh`.
+Depois de editar o `monitor.sh`, rode o instalador de novo. Edições feitas direto no `~/monitor_pc.sh` (`nano`) são perdidas na próxima execução do instalador.
 
-Se preferir ajustar direto no monitor, use `nano ~/monitor_pc.sh`. Essas edições são perdidas na próxima vez que o instalador rodar.
-
-Teste se o tablet enxerga o PC:
-
-```bash
-ping -c 1 192.168.100.71
-```
+Teste se o tablet enxerga o PC: `ping -c 1 192.168.100.71`
 
 ### 5. Conferir os apps
 
-Teste cada app à mão. O app deve abrir na frente:
+Teste cada app à mão (ele deve abrir na frente):
 
 ```bash
 LD_LIBRARY_PATH= /system/bin/am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x00020000 -p de.ozerov.fully
 ```
 
-Troque `de.ozerov.fully` pelo pacote do SpaceDesk (`ph.SpaceDesk.beta`) ou do relógio (`com.cama.app.huge80sclockPro`) para testar os outros.
-
-Para descobrir o pacote de outro app de relógio, liste os pacotes instalados e filtre pelo nome:
+Troque o pacote para testar os outros. Para achar o pacote de outro relógio:
 
 ```bash
 LD_LIBRARY_PATH= /system/bin/pm list packages | grep -i clock
@@ -190,46 +112,29 @@ LD_LIBRARY_PATH= /system/bin/pm list packages | grep -i clock
 
 ### 6. Testar o script
 
-Rode o monitor em primeiro plano:
-
 ```bash
 ~/monitor_pc.sh
 ```
 
-<ul>
-<li><b>Ligue o PC:</b> em poucos segundos o tablet abre o app definido em <code>APP_PC</code> na frente.</li>
-<li><b>Desligue o PC:</b> em cerca de 15 segundos (3 falhas de 5 segundos) o relógio volta.</li>
-</ul>
+- **Ligue o PC:** em poucos segundos o app de `APP_PC` abre na frente.
+- **Desligue o PC:** em cerca de 15 segundos (3 falhas de 5 s) o relógio volta.
 
-Para parar o teste: `Ctrl+C`.
-
-O monitor não escreve nada no terminal. Para registrar cada troca de app, adicione esta linha no início da função `abrir_app()` do `monitor.sh` e rode o instalador de novo:
+Pare com `Ctrl+C`. O monitor não escreve nada no terminal; para registrar as trocas, adicione no início da função `abrir_app()` do `monitor.sh` (e rode o instalador de novo):
 
 ```bash
 echo "$(date) abrindo $1" >> ~/monitor.log
 ```
 
-Depois confira com `cat ~/monitor.log`.
-
 ### 7. Rodar em segundo plano
 
 ```bash
 nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
-pgrep -af monitor_pc.sh
+pgrep -af monitor_pc.sh   # uma linha = rodando
 ```
 
-Se o `pgrep` mostrar uma linha, o monitor está rodando.
+### 8. Permissões do Android
 
-### 8. Ajustar as permissões do Android
-
-Em **Configurações, Apps, Termux**:
-
-<ul>
-<li>ative <b>Exibir sobre outros apps</b> (sem isso o Android pode bloquear a abertura dos apps em segundo plano);</li>
-<li>deixe a <b>Bateria sem restrições</b>.</li>
-</ul>
-
-Faça o mesmo para o **Termux:Boot**.
+Em **Configurações, Apps, Termux** (e também no **Termux:Boot**): ative **Exibir sobre outros apps** e deixe a **Bateria sem restrições**.
 
 ### 9. Iniciar junto com o tablet
 
@@ -239,35 +144,19 @@ cp boot/start.sh ~/.termux/boot/start.sh
 chmod +x ~/.termux/boot/start.sh
 ```
 
-O `boot/start.sh` precisa iniciar o `~/monitor_pc.sh`. Reinicie o tablet, espere 1 a 2 minutos e confira com:
-
-```bash
-pgrep -fa monitor_pc.sh
-```
-
-Se aparecer uma linha, o script subiu sozinho.
+O `boot/start.sh` precisa iniciar o `~/monitor_pc.sh`. Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa monitor_pc.sh`.
 
 ---
 
 ## 🔁 Atualizar o monitor
 
-Depois de mudar qualquer opção no `monitor.sh` (IP, app, intervalo), regrave o monitor e reinicie o processo. O loop antigo continua com os valores antigos até ser encerrado:
+Depois de mudar qualquer opção, regrave e reinicie (o loop antigo mantém os valores antigos até ser encerrado):
 
 ```bash
 bash ~/storage/downloads/monitor.sh
 pkill -f monitor_pc.sh
 nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 ```
-
----
-
-## 📁 Arquivos
-
-| Arquivo | Descrição |
-|---|---|
-| `monitor.sh` | Instalador: gera o `~/monitor_pc.sh` no Termux |
-| `~/monitor_pc.sh` | Monitor gerado pelo instalador, fica em loop verificando o PC |
-| `boot/start.sh` | Inicializador, copiado para `~/.termux/boot/start.sh` |
 
 ---
 
@@ -283,20 +172,9 @@ nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 
 ---
 
-## 🎯 Casos de uso
-
-<ul>
-<li>Reaproveitar um tablet antigo como relógio de mesa</li>
-<li>Ter um segundo monitor que só aparece quando o PC está ligado</li>
-<li>Painéis de monitoramento ou dashboards ao lado do PC (com o Fully Kiosk)</li>
-<li>Qualquer troca automática de app no Android conforme o estado de outro dispositivo na rede</li>
-</ul>
-
----
-
 ## 🩺 Solução de problemas
 
-**Abre o app errado (por exemplo, o SpaceDesk em vez do Fully).** Quase sempre é uma versão antiga do monitor rodando ou o instalador que não foi executado. Confira o arquivo e reinicie:
+**Abre o app errado (ex.: SpaceDesk em vez do Fully).** Geralmente é uma versão antiga do monitor rodando ou o instalador não foi executado:
 
 ```bash
 grep 'APP_PC=' ~/monitor_pc.sh
@@ -304,23 +182,21 @@ pkill -f monitor_pc.sh
 nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 ```
 
-O `grep` deve mostrar a definição `APP_PC="$FULLY"` (ou `"$SpaceDesk"`, conforme sua escolha). Se não mostrar nada, o `~/monitor_pc.sh` é de uma versão antiga: rode `bash ~/storage/downloads/monitor.sh` e reinicie.
+O `grep` deve mostrar `APP_PC="$FULLY"` (ou `"$SpaceDesk"`). Se não mostrar nada, rode `bash ~/storage/downloads/monitor.sh` e reinicie.
 
-**Continua abrindo o app errado.** Veja se o SpaceDesk ou o Fully têm opção de iniciar sozinhos (início automático ou reconexão ao detectar o servidor), e se existe outro script em `~/.termux/boot/` chamando uma cópia antiga do monitor.
+**Continua abrindo o app errado.** Veja se o SpaceDesk ou o Fully têm início automático/reconexão ao detectar o servidor, e se há outro script em `~/.termux/boot/` chamando uma cópia antiga do monitor.
 
-**O monitor não detecta o PC.** Teste `ping -c 1 IP_DO_PC` no Termux. Se falhar, confira a regra de ping no firewall e se a rede do PC está como **Privada**.
+**O monitor não detecta o PC.** Teste `ping -c 1 IP_DO_PC` no Termux. Se falhar, confira a regra de ping e se a rede do PC está como **Privada**.
 
 ---
 
 ## ⚠️ Observações
 
-<ul>
-<li>Testado em um tablet Android antigo, sem root. Outras versões podem exigir ajustes.</li>
-<li>O PC precisa ter IP fixo e responder a ping ou ter a porta de teste acessível.</li>
-<li>O monitor detecta o PC ligado, mas não garante que o servidor do SpaceDesk já esteja pronto. Se o app abrir antes da hora, ele tenta conectar de novo.</li>
-<li>Se o PC apenas suspender e deixar de responder, o tablet volta para o relógio.</li>
-<li>Os nomes de pacote podem mudar com atualizações dos apps.</li>
-</ul>
+- Testado em um tablet Android antigo, sem root. Outras versões podem exigir ajustes.
+- O PC precisa de IP fixo e responder a ping ou ter a porta de teste acessível.
+- O monitor detecta o PC ligado, mas não garante que o servidor do SpaceDesk já esteja pronto; se o app abrir antes da hora, ele tenta reconectar.
+- Se o PC apenas suspender e parar de responder, o tablet volta para o relógio.
+- Os nomes de pacote podem mudar com atualizações dos apps.
 
 ---
 
