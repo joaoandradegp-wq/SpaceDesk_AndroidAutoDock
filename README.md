@@ -83,7 +83,7 @@
 ```mermaid
 flowchart LR
     A[Script<br/>verifica a cada INTERVALO] --> B{PC responde<br/>ao ping?}
-    B -- Sim --> C[Abre APP_PC<br/>SpaceDesk ou Fully]
+    B -- Sim --> C[Abre<br/>SpaceDesk ou Fully Browser]
     B -- FALHAS_PARA_DESLIGAR --> D[Abre o app<br/>de relógio]
     C --> A
     D --> A
