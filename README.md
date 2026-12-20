@@ -213,30 +213,15 @@ Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa install.sh`. Se
 
 ---
 
-## ⚙️ Configuração
+## 📍 Pacotes e atividades
 
-As opções ficam no início do `install.sh`:
+Caminho de cada app no formato `pacote/atividade`, definido no início do `install.sh`:
 
-| Variável | Descrição | Exemplo / padrão |
+| App | Variável | Pacote / atividade |
 |---|---|---|
-| `PC_NOME` | Nome ou IP do PC na rede. Prefira o IP fixo, pois o Android costuma não resolver nomes do Windows | `192.168.0.10` |
-| `SPACEDESK_ATIV` | Atividade do SpaceDesk (`pacote/atividade`) | `ph.spacedesk.beta/ph.spacedesk.httpwww.spacedesk.SAActivityConnect` |
-| `FULLY_ATIV` | Atividade do Fully Kiosk | `de.ozerov.fully/de.ozerov.fully.MainActivity` |
-| `RELOGIO_ATIV` | Atividade do app de relógio | `com.cama.app.huge80sclockPro/com.cama.app.huge80sclockPro.MainActivity` |
-| `APP_PC` | App que abre com o PC ligado | `"$SPACEDESK_ATIV"` ou `"$FULLY_ATIV"` |
-| `INTERVALO` | Segundos entre as verificações | `5` |
-| `FALHAS_PARA_DESLIGAR` | Falhas seguidas para considerar o PC desligado | `3` |
-
-Teste se o tablet enxerga o PC: `ping -c 1 192.168.0.10`
-
-### 🔁 Aplicar mudanças
-
-Depois de editar o script (`nano ~/install.sh`), reinicie o processo. O loop antigo mantém os valores antigos até ser encerrado:
-
-```bash
-pkill -f install.sh
-nohup ~/install.sh > ~/install.log 2>&1 &
-```
+| SpaceDesk | `SPACEDESK_ATIV` | `ph.spacedesk.beta/ph.spacedesk.httpwww.spacedesk.SAActivityConnect` |
+| Fully Kiosk | `FULLY_ATIV` | `de.ozerov.fully/de.ozerov.fully.MainActivity` |
+| Relógio | `RELOGIO_ATIV` | `com.cama.app.huge80sclockPro/com.cama.app.huge80sclockPro.MainActivity` |
 
 ---
 
