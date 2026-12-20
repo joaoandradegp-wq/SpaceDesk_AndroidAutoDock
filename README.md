@@ -82,9 +82,9 @@
 
 ```mermaid
 flowchart LR
-    A[Script<br/>a cada 5 s] --> B{PC responde<br/>ao ping?}
+    A[Script<br/>verifica a cada INTERVALO] --> B{PC responde<br/>ao ping?}
     B -- Sim --> C[Abre APP_PC<br/>SpaceDesk ou Fully]
-    B -- 3 falhas seguidas --> D[Abre o app<br/>de relógio]
+    B -- FALHAS_PARA_DESLIGAR<br/>falhas seguidas --> D[Abre o app<br/>de relógio]
     C --> A
     D --> A
 ```
@@ -104,15 +104,6 @@ Instale pelo **F-Droid** (a versão da Play Store está desatualizada):
 
 > [!WARNING]
 > Instale os dois da **mesma fonte** (F-Droid). Misturar com Play Store ou GitHub causa conflito de assinatura.
-
-Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
-
-| Ação | Resultado |
-|---|---|
-| 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
-| 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s) o relógio volta |
-
-O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
 
 ### 2️⃣ Preparar o PC
 
@@ -139,7 +130,25 @@ cp ~/storage/downloads/install.sh ~/install.sh
 chmod +x ~/install.sh
 ```
 
-### 4️⃣ Rodar em Segundo Plano
+Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
+
+Depois abra o script e ajuste as duas opções principais:
+
+```bash
+nano ~/install.sh
+```
+
+- `PC_NOME`: o IP fixo do PC (o mesmo do `ipconfig`)
+- `APP_PC`: o app que abre com o PC ligado, `"$SPACEDESK_ATIV"` ou `"$FULLY_ATIV"`
+
+### 4️⃣ Permissões do Android
+
+Em **Configurações → Apps → Termux** (e também no **Termux:Boot**):
+
+- ✅ Ative **Exibir sobre outros apps** (sem isso o Android pode bloquear a abertura dos apps em segundo plano)
+- ✅ Deixe a **Bateria sem restrições**
+
+### 5️⃣ Rodar em segundo plano
 
 ```bash
 nohup ~/install.sh > ~/install.log 2>&1 &
@@ -148,12 +157,18 @@ pgrep -af install.sh   # uma linha = rodando
 
 Para ver o registro das trocas de app: `cat ~/install.log`.
 
-### 5️⃣ Permissões do Android
+Para parar o script (por exemplo, antes de editar o `install.sh` e iniciar de novo):
 
-Em **Configurações → Apps → Termux** (e também no **Termux:Boot**):
+```bash
+pkill -f install.sh
+```
 
-- ✅ Ative **Exibir sobre outros apps** (sem isso o Android pode bloquear a abertura dos apps em segundo plano)
-- ✅ Deixe a **Bateria sem restrições**
+Com o script rodando, o comportamento esperado é:
+
+| Ação | Resultado |
+|---|---|
+| 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
+| 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s, nos valores padrão) o relógio volta |
 
 ### 6️⃣ Iniciar junto com o tablet
 
@@ -172,7 +187,7 @@ Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa install.sh`. Se
 
 ---
 
-## 📍 Pacotes e Atividades
+## 📍 Pacotes e atividades
 
 Caminho de cada app no formato `pacote/atividade`, definido no início do `install.sh`:
 
