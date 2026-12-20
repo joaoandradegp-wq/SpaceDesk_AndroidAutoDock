@@ -9,7 +9,6 @@
   <img src="https://img.shields.io/badge/Status-Funcionando-brightgreen">
   <img src="https://img.shields.io/badge/Plataforma-Android-3DDC84?logo=android">
   <img src="https://img.shields.io/badge/Execução-Termux-red?logo=gnubash">
-  <img src="https://img.shields.io/badge/Fonte-SpaceDesk-orange">
   <img src="https://img.shields.io/badge/Idioma-PT--BR-purple">
   <img src="https://img.shields.io/badge/Root-Não%20necessário-blue">
 </p>
@@ -18,12 +17,66 @@
 
 ## ✨ Funcionalidades
 
-| | |
-|---|---|
-| 🖥️ **Detecta o PC pela rede** | Ping e, se falhar, porta 135 do Windows. Tenta o nome do PC e depois um IP de reserva. Não usa a porta do SpaceDesk, então não aparece a janela "Connection Notification". |
-| 📱 **Troca de apps sem root** | Abre o app pelo nome do pacote e traz para a frente. Funciona com qualquer app de relógio. |
-| 🛡️ **Tolera falhas** | Só considera o PC desligado após várias falhas seguidas. |
-| 🔄 **Inicia com o tablet** | Via Termux:Boot, com wake lock e em segundo plano. |
+<table>
+
+<tr>
+<td width="50%" valign="top">
+
+#### 🖥️ DETECÇÃO DO PC
+
+<ul>
+<li>Detecta quando o PC liga ou desliga pela rede</li>
+<li>Testa por ping e, se o ping falhar, tenta a porta 135 do Windows</li>
+<li>Tenta primeiro o nome do PC e depois um IP de reserva</li>
+<li>Não usa a porta do SpaceDesk, então não dispara a janela "Connection Notification" no Windows</li>
+<li>Tolera falhas isoladas antes de considerar o PC desligado</li>
+</ul><br>
+
+</td>
+<td width="50%" valign="top">
+
+#### 📱 CONTROLE DOS APPS
+
+<ul>
+<li>Abre o app escolhido (Fully Kiosk ou SpaceDesk) quando o PC liga</li>
+<li>Volta para o app de relógio quando o PC desliga</li>
+<li>Abre os apps pelo nome do pacote e traz para a frente se já estiverem abertos</li>
+<li>Não precisa saber o nome da atividade do app</li>
+<li>Não precisa de root</li>
+</ul><br>
+
+</td>
+</tr>
+
+<tr>
+<td width="50%" valign="top">
+
+#### ⚙️ CONFIGURAÇÃO
+
+<ul>
+<li>Todas as opções ficam nas primeiras linhas do script</li>
+<li>Define o nome e o IP do PC, a porta de teste, os apps e o intervalo de verificação</li>
+<li>Escolhe qual app abre com o PC ligado (variável <code>APP_PC</code>)</li>
+<li>Ajusta quantas falhas seguidas indicam PC desligado</li>
+<li>Funciona com qualquer app de relógio</li>
+</ul><br>
+
+</td>
+<td width="50%" valign="top">
+
+#### 🔄 INICIALIZAÇÃO AUTOMÁTICA
+
+<ul>
+<li>Sobe sozinho quando o tablet liga, via Termux:Boot</li>
+<li>Mantém o tablet acordado com o wake lock do Termux</li>
+<li>Roda em segundo plano, sem precisar abrir o Termux</li>
+<li>Pode ser parado com um único comando</li>
+</ul><br>
+
+</td>
+</tr>
+
+</table>
 
 ---
 
@@ -38,16 +91,13 @@ flowchart LR
     D --> A
 ```
 
-O projeto tem dois scripts com papéis diferentes:
+O projeto tem três scripts com papéis diferentes:
 
 | Script | Onde fica | Papel |
 |---|---|---|
-| `monitor.sh` | Pasta **Download** do tablet | 📦 **Instalador.** Roda uma vez para gerar (ou atualizar) o monitor |
+| `install.sh` | Pasta **Download** do tablet | 📦 **Instalador.** Roda uma vez para gerar (ou atualizar) o monitor |
 | `monitor_pc.sh` | Home do Termux (`~/monitor_pc.sh`) | 🔁 **Monitor.** Fica em loop verificando o PC e trocando de app |
 | `boot/start.sh` | Copiado para `~/.termux/boot/` | 🚀 **Inicializador.** Sobe o monitor junto com o tablet |
-
-> [!IMPORTANT]
-> O `monitor.sh` não é o monitor: ele contém um comando que grava o `~/monitor_pc.sh`. É preciso **executá-lo**; só copiar o arquivo para o tablet não instala nada.
 
 ---
 
@@ -80,18 +130,15 @@ netsh advfirewall firewall add rule name="Permitir ping" protocol=icmpv4:8,any d
 
 ### 3️⃣ Instalar o monitor
 
-Envie o `monitor.sh` para a pasta **Download** do tablet e, no Termux:
+Envie o `install.sh` para a pasta **Download** do tablet e, no Termux:
 
 ```bash
 termux-setup-storage
-bash ~/storage/downloads/monitor.sh
+bash ~/storage/downloads/install.sh
 ls -l ~/monitor_pc.sh   # confere se foi criado
 ```
 
 Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
-
-> [!CAUTION]
-> Não use `cp` do `monitor.sh` por cima do `~/monitor_pc.sh`: ele é um instalador e não funcionaria como monitor.
 
 <details>
 <summary>Erro <code>bad interpreter</code> ou o instalador não termina?</summary>
@@ -101,7 +148,7 @@ Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
 Provavelmente o arquivo tem fins de linha do Windows. Rode removendo o `\r`:
 
 ```bash
-sed 's/\r$//' ~/storage/downloads/monitor.sh | bash
+sed 's/\r$//' ~/storage/downloads/install.sh | bash
 ```
 
 </details>
@@ -138,7 +185,7 @@ Pare com `Ctrl+C`.
 
 <br>
 
-O monitor não escreve nada no terminal. Adicione esta linha no início da função `abrir_app()` do `monitor.sh` e rode o instalador de novo:
+O monitor não escreve nada no terminal. Adicione esta linha no início da função `abrir_app()` do `install.sh` e rode o instalador de novo:
 
 ```bash
 echo "$(date) abrindo $1" >> ~/monitor.log
@@ -176,7 +223,7 @@ O `boot/start.sh` precisa iniciar o `~/monitor_pc.sh`. Reinicie o tablet, espere
 
 ## ⚙️ Configuração
 
-As opções ficam no início do `monitor.sh`:
+As opções ficam no início do `install.sh`:
 
 | Variável | Descrição | Exemplo / padrão |
 |---|---|---|
@@ -194,10 +241,10 @@ Teste se o tablet enxerga o PC: `ping -c 1 192.168.100.71`
 
 ### 🔁 Aplicar mudanças
 
-Depois de editar o `monitor.sh`, regrave o monitor e reinicie o processo (o loop antigo mantém os valores antigos até ser encerrado):
+Depois de editar o `install.sh`, regrave o monitor e reinicie o processo (o loop antigo mantém os valores antigos até ser encerrado):
 
 ```bash
-bash ~/storage/downloads/monitor.sh
+bash ~/storage/downloads/install.sh
 pkill -f monitor_pc.sh
 nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 ```
@@ -209,43 +256,13 @@ nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 
 ## 🛠️ Tecnologias
 
-![Bash](https://img.shields.io/badge/Shell_Script-Bash-4EAA25?logo=gnubash&logoColor=white)
-![Termux](https://img.shields.io/badge/Termux-Termux:Boot-000000?logo=gnubash&logoColor=white)
-![Android](https://img.shields.io/badge/Android-Activity_Manager_(am)-3DDC84?logo=android&logoColor=white)
-![SpaceDesk](https://img.shields.io/badge/SpaceDesk-Fully_Kiosk-orange)
-![Rede](https://img.shields.io/badge/Rede-ICMP_%2B_TCP-blue)
-
----
-
-## 🩺 Solução de problemas
-
-<details>
-<summary><b>Abre o app errado</b> (ex.: SpaceDesk em vez do Fully)</summary>
-
-<br>
-
-Geralmente é uma versão antiga do monitor rodando ou o instalador não foi executado:
-
-```bash
-grep 'APP_PC=' ~/monitor_pc.sh
-pkill -f monitor_pc.sh
-nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
-```
-
-O `grep` deve mostrar `APP_PC="$FULLY"` (ou `"$SpaceDesk"`). Se não mostrar nada, rode `bash ~/storage/downloads/monitor.sh` e reinicie.
-
-**Continua errado?** Veja se o SpaceDesk ou o Fully têm início automático/reconexão ao detectar o servidor, e se há outro script em `~/.termux/boot/` chamando uma cópia antiga do monitor.
-
-</details>
-
-<details>
-<summary><b>O monitor não detecta o PC</b></summary>
-
-<br>
-
-Teste `ping -c 1 IP_DO_PC` no Termux. Se falhar, confira a regra de ping no firewall e se a rede do PC está como **Privada**.
-
-</details>
+<ul>
+<li>Shell Script (Bash)</li>
+<li>Termux e Termux:Boot</li>
+<li>Activity Manager do Android (<code>am</code>)</li>
+<li>SpaceDesk e Fully Kiosk Browser</li>
+<li>ICMP (ping) e teste de porta TCP</li>
+</ul>
 
 ---
 
@@ -256,17 +273,6 @@ Teste `ping -c 1 IP_DO_PC` no Termux. Se falhar, confira a regra de ping no fire
 - O monitor detecta o PC ligado, mas não garante que o servidor do SpaceDesk já esteja pronto; se o app abrir antes da hora, ele tenta reconectar.
 - Se o PC apenas suspender e parar de responder, o tablet volta para o relógio.
 - Os nomes de pacote podem mudar com atualizações dos apps.
-
----
-
-## 🗑️ Parar e remover
-
-```bash
-pkill -f monitor_pc.sh
-rm ~/.termux/boot/start.sh
-rm ~/monitor_pc.sh
-termux-wake-unlock
-```
 
 ---
 
