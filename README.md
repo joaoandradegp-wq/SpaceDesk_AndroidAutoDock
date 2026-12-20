@@ -26,8 +26,7 @@
 
 <ul>
 <li>Detecta quando o PC liga ou desliga pela rede</li>
-<li>Testa por ping e, se o ping falhar, tenta a porta 135 do Windows</li>
-<li>Tenta primeiro o nome do PC e depois um IP de reserva</li>
+<li>Testa o PC por ping, usando o nome ou o IP configurado</li>
 <li>Não usa a porta do SpaceDesk, então não dispara a janela "Connection Notification" no Windows</li>
 <li>Tolera falhas isoladas antes de considerar o PC desligado</li>
 </ul><br>
@@ -40,8 +39,7 @@
 <ul>
 <li>Abre o app escolhido (Fully Kiosk ou SpaceDesk) quando o PC liga</li>
 <li>Volta para o app de relógio quando o PC desliga</li>
-<li>Abre os apps pelo nome do pacote e traz para a frente se já estiverem abertos</li>
-<li>Não precisa saber o nome da atividade do app</li>
+<li>Abre os apps pela atividade (<code>pacote/atividade</code>) e traz para a frente se já estiverem abertos</li>
 <li>Não precisa de root</li>
 </ul><br>
 
@@ -55,7 +53,7 @@
 
 <ul>
 <li>Todas as opções ficam nas primeiras linhas do script</li>
-<li>Define o nome e o IP do PC, a porta de teste, os apps e o intervalo de verificação</li>
+<li>Define o nome ou IP do PC, as atividades dos apps e o intervalo de verificação</li>
 <li>Escolhe qual app abre com o PC ligado (variável <code>APP_PC</code>)</li>
 <li>Ajusta quantas falhas seguidas indicam PC desligado</li>
 <li>Funciona com qualquer app de relógio</li>
@@ -84,20 +82,14 @@
 
 ```mermaid
 flowchart LR
-    A[Monitor<br/>a cada 5 s] --> B{PC responde?}
+    A[Script<br/>a cada 5 s] --> B{PC responde<br/>ao ping?}
     B -- Sim --> C[Abre APP_PC<br/>SpaceDesk ou Fully]
     B -- 3 falhas seguidas --> D[Abre o app<br/>de relógio]
     C --> A
     D --> A
 ```
 
-O projeto tem três scripts com papéis diferentes:
-
-| Script | Onde fica | Papel |
-|---|---|---|
-| `install.sh` | Pasta **Download** do tablet | 📦 **Instalador.** Roda uma vez para gerar (ou atualizar) o monitor |
-| `monitor_pc.sh` | Home do Termux (`~/monitor_pc.sh`) | 🔁 **Monitor.** Fica em loop verificando o PC e trocando de app |
-| `boot/start.sh` | Copiado para `~/.termux/boot/` | 🚀 **Inicializador.** Sobe o monitor junto com o tablet |
+O projeto é um único script, o `install.sh`, que roda no Termux (`~/install.sh`), fica em loop verificando o PC e troca de app conforme o estado dele.
 
 ---
 
@@ -128,27 +120,27 @@ netsh advfirewall firewall add rule name="Permitir ping" protocol=icmpv4:8,any d
 > Se a rede do PC estiver como **Pública**, o Windows bloqueia o ping mesmo com a regra. Mude para **Privada** nas configurações de rede ou use:
 > `Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private`
 
-### 3️⃣ Instalar o monitor
+### 3️⃣ Colocar o script no Termux
 
 Envie o `install.sh` para a pasta **Download** do tablet e, no Termux:
 
 ```bash
 termux-setup-storage
-bash ~/storage/downloads/install.sh
-ls -l ~/monitor_pc.sh   # confere se foi criado
+cp ~/storage/downloads/install.sh ~/install.sh
+chmod +x ~/install.sh
 ```
 
 Toque em **Permitir** quando o Android pedir acesso ao armazenamento.
 
 <details>
-<summary>Erro <code>bad interpreter</code> ou o instalador não termina?</summary>
+<summary>Erro <code>bad interpreter</code> ou o script não roda?</summary>
 
 <br>
 
-Provavelmente o arquivo tem fins de linha do Windows. Rode removendo o `\r`:
+Provavelmente o arquivo tem fins de linha do Windows. Remova o `\r`:
 
 ```bash
-sed 's/\r$//' ~/storage/downloads/install.sh | bash
+sed -i 's/\r$//' ~/install.sh
 ```
 
 </details>
@@ -158,19 +150,27 @@ sed 's/\r$//' ~/storage/downloads/install.sh | bash
 Teste cada app à mão; ele deve abrir na frente:
 
 ```bash
-LD_LIBRARY_PATH= /system/bin/am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x00020000 -p de.ozerov.fully
+LD_LIBRARY_PATH= /system/bin/am start --user 0 -n "de.ozerov.fully/de.ozerov.fully.MainActivity" -f 0x00020000
 ```
 
-Troque o pacote para testar os outros. Para descobrir o pacote de outro relógio:
+Troque o valor de `-n` pela atividade do SpaceDesk ou do relógio para testar os outros.
+
+Para descobrir o pacote de outro app de relógio, liste os pacotes instalados e filtre pelo nome:
 
 ```bash
 LD_LIBRARY_PATH= /system/bin/pm list packages | grep -i clock
 ```
 
+E para descobrir a atividade principal desse pacote:
+
+```bash
+LD_LIBRARY_PATH= /system/bin/cmd package resolve-activity --brief NOME_DO_PACOTE
+```
+
 ### 5️⃣ Testar
 
 ```bash
-~/monitor_pc.sh
+bash ~/install.sh
 ```
 
 | Ação | Resultado |
@@ -178,29 +178,16 @@ LD_LIBRARY_PATH= /system/bin/pm list packages | grep -i clock
 | 🟢 Ligar o PC | Em poucos segundos o app de `APP_PC` abre na frente |
 | 🔴 Desligar o PC | Em cerca de 15 s (3 falhas de 5 s) o relógio volta |
 
-Pare com `Ctrl+C`.
-
-<details>
-<summary>Quer registrar cada troca de app em um log?</summary>
-
-<br>
-
-O monitor não escreve nada no terminal. Adicione esta linha no início da função `abrir_app()` do `install.sh` e rode o instalador de novo:
-
-```bash
-echo "$(date) abrindo $1" >> ~/monitor.log
-```
-
-Depois confira com `cat ~/monitor.log`.
-
-</details>
+O script escreve no terminal o horário de cada troca de app. Pare o teste com `Ctrl+C`.
 
 ### 6️⃣ Rodar em segundo plano
 
 ```bash
-nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
-pgrep -af monitor_pc.sh   # uma linha = rodando
+nohup ~/install.sh > ~/install.log 2>&1 &
+pgrep -af install.sh   # uma linha = rodando
 ```
+
+Para ver o registro das trocas de app: `cat ~/install.log`.
 
 ### 7️⃣ Permissões do Android
 
@@ -211,13 +198,18 @@ Em **Configurações → Apps → Termux** (e também no **Termux:Boot**):
 
 ### 8️⃣ Iniciar junto com o tablet
 
+Crie o arquivo de inicialização do Termux:Boot:
+
 ```bash
 mkdir -p ~/.termux/boot
-cp boot/start.sh ~/.termux/boot/start.sh
+cat > ~/.termux/boot/start.sh << 'EOF'
+#!/data/data/com.termux/files/usr/bin/bash
+nohup ~/install.sh > ~/install.log 2>&1 &
+EOF
 chmod +x ~/.termux/boot/start.sh
 ```
 
-O `boot/start.sh` precisa iniciar o `~/monitor_pc.sh`. Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa monitor_pc.sh`.
+Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa install.sh`. Se aparecer uma linha, o script subiu sozinho.
 
 ---
 
@@ -227,30 +219,24 @@ As opções ficam no início do `install.sh`:
 
 | Variável | Descrição | Exemplo / padrão |
 |---|---|---|
-| `PC_NOME` | Nome do PC na rede. O Android costuma não resolver nomes do Windows, por isso existe o IP de reserva | `Phobos` |
-| `PC_IP_RESERVA` | IP fixo do PC, usado quando o nome não resolve. Pode ficar vazio | `192.168.100.71` |
-| `PORTA_TESTE` | Porta do Windows usada quando o ping falha (não é a do SpaceDesk) | `135` |
-| `SpaceDesk` | Pacote do SpaceDesk | `ph.SpaceDesk.beta` |
-| `FULLY` | Pacote do Fully Kiosk | `de.ozerov.fully` |
-| `RELOGIO` | Pacote do app de relógio | `com.cama.app.huge80sclockPro` |
-| `APP_PC` | App que abre com o PC ligado | `"$SpaceDesk"` ou `"$FULLY"` |
+| `PC_NOME` | Nome ou IP do PC na rede. Prefira o IP fixo, pois o Android costuma não resolver nomes do Windows | `192.168.0.10` |
+| `SPACEDESK_ATIV` | Atividade do SpaceDesk (`pacote/atividade`) | `ph.spacedesk.beta/ph.spacedesk.httpwww.spacedesk.SAActivityConnect` |
+| `FULLY_ATIV` | Atividade do Fully Kiosk | `de.ozerov.fully/de.ozerov.fully.MainActivity` |
+| `RELOGIO_ATIV` | Atividade do app de relógio | `com.cama.app.huge80sclockPro/com.cama.app.huge80sclockPro.MainActivity` |
+| `APP_PC` | App que abre com o PC ligado | `"$SPACEDESK_ATIV"` ou `"$FULLY_ATIV"` |
 | `INTERVALO` | Segundos entre as verificações | `5` |
 | `FALHAS_PARA_DESLIGAR` | Falhas seguidas para considerar o PC desligado | `3` |
 
-Teste se o tablet enxerga o PC: `ping -c 1 192.168.100.71`
+Teste se o tablet enxerga o PC: `ping -c 1 192.168.0.10`
 
 ### 🔁 Aplicar mudanças
 
-Depois de editar o `install.sh`, regrave o monitor e reinicie o processo (o loop antigo mantém os valores antigos até ser encerrado):
+Depois de editar o script (`nano ~/install.sh`), reinicie o processo. O loop antigo mantém os valores antigos até ser encerrado:
 
 ```bash
-bash ~/storage/downloads/install.sh
-pkill -f monitor_pc.sh
-nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
+pkill -f install.sh
+nohup ~/install.sh > ~/install.log 2>&1 &
 ```
-
-> [!TIP]
-> Dá para ajustar direto com `nano ~/monitor_pc.sh`, mas essas edições são perdidas na próxima vez que o instalador rodar.
 
 ---
 
@@ -261,7 +247,7 @@ nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 <li>Termux e Termux:Boot</li>
 <li>Activity Manager do Android (<code>am</code>)</li>
 <li>SpaceDesk e Fully Kiosk Browser</li>
-<li>ICMP (ping) e teste de porta TCP</li>
+<li>ICMP (ping)</li>
 </ul>
 
 ---
@@ -269,15 +255,13 @@ nohup ~/monitor_pc.sh > ~/monitor_pc.log 2>&1 &
 ## ⚠️ Observações
 
 - Testado em um tablet Android antigo, sem root. Outras versões podem exigir ajustes.
-- O PC precisa de IP fixo e responder a ping ou ter a porta de teste acessível.
-- O monitor detecta o PC ligado, mas não garante que o servidor do SpaceDesk já esteja pronto; se o app abrir antes da hora, ele tenta reconectar.
-- Se o PC apenas suspender e parar de responder, o tablet volta para o relógio.
-- Os nomes de pacote podem mudar com atualizações dos apps.
+- O PC precisa ter IP fixo e responder a ping.
+- O script detecta o PC ligado, mas não garante que o servidor do SpaceDesk já esteja pronto. Se o app abrir antes da hora, ele tenta conectar de novo.
+- Se o PC apenas suspender e deixar de responder, o tablet volta para o relógio.
+- Os nomes de pacote e de atividade podem mudar com atualizações dos apps.
 
 ---
 
-<div align="center">
-
-Desenvolvido para dar uma segunda vida a tablets antigos. 🛰️
-
-</div>
+<p align="center">
+  Desenvolvido para dar uma segunda vida a tablets antigos. 🛰️
+</p>

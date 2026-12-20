@@ -1,3 +1,4 @@
+#!/data/data/com.termux/files/usr/bin/bash
 unset LD_PRELOAD
 
 PC_NOME="192.168.0.10"
@@ -24,7 +25,7 @@ while true; do
     falhas=0
     if [ "$estado" = "off" ]; then
       estado="on"
-      echo "$(date +%T) PC online, abrindo spacedesk"
+      echo "$(date +%T) PC online, abrindo o app do PC"
       abrir_app "$APP_PC"
     fi
   else
