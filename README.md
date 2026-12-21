@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Funcionando-brightgreen">
+  <img src="https://img.shields.io/badge/Status-Ativo-brightgreen">
   <img src="https://img.shields.io/badge/Plataforma-Android-3DDC84?logo=android">
   <img src="https://img.shields.io/badge/Execução-Termux-red?logo=gnubash">
   <img src="https://img.shields.io/badge/Idioma-PT--BR-purple">
