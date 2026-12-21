@@ -93,7 +93,7 @@ O projeto é um único script, o `monitor.sh`, que roda no Termux (`~/monitor.sh
 
 ---
 
-## 🚀 Instalação
+## 🚀 Como Utilizar
 
 ### 1️⃣ Instalar o Termux
 
@@ -187,7 +187,7 @@ Reinicie o tablet, espere 1 a 2 minutos e confira com `pgrep -fa monitor.sh`. Se
 
 ---
 
-## 📍 Pacotes e atividades
+## 📍 Pacotes e Atividades
 
 Caminho de cada app no formato `pacote/atividade`, definido no início do `monitor.sh`:
 
